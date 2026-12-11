@@ -1,0 +1,11 @@
+import mongoose from 'mongoose';
+import { env } from './env.js';
+
+/**
+ * Establishes a MongoDB connection using Mongoose ODM.
+ */
+export async function connectDatabase() {
+  mongoose.set('strictQuery', true);
+  await mongoose.connect(env.mongoUri);
+  console.log(`[DB] Connected to MongoDB: ${mongoose.connection.name}`);
+}
