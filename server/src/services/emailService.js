@@ -20,6 +20,9 @@ function getTransporter() {
       user: env.gmailUser,
       pass: env.gmailAppPassword,
     },
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 10000,
   });
   return cachedTransporter;
 }
@@ -51,6 +54,30 @@ export async function sendOtpEmail({ to, fullName, otp }) {
       </div>
     </div>
   `;
+
+  if (env.brevoApiKey && env.brevoSenderEmail) {
+    const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': env.brevoApiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { name: env.emailFromName, email: env.brevoSenderEmail },
+        to: [{ email: to, name: fullName }],
+        subject: `${otp} is your ${env.emailFromName} verification code`,
+        htmlContent: html,
+      }),
+    });
+
+    if (!response.ok) {
+      const errBody = await response.text().catch(() => '');
+      throw new Error(`Brevo email API failed (${response.status}): ${errBody}`);
+    }
+
+    return { deliveredVia: 'brevo-http' };
+  }
 
   if (!hasSmtpCredentials()) {
     if (env.nodeEnv === 'production') {

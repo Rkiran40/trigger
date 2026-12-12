@@ -12,5 +12,7 @@ export const env = {
   adminOrigin: (process.env.ADMIN_ORIGIN || 'http://localhost:5173').replace(/\/+$/, ''),
   gmailUser: process.env.GMAIL_USER || '',
   gmailAppPassword: process.env.GMAIL_APP_PASSWORD || '',
+  brevoApiKey: process.env.BREVO_API_KEY || '',
+  brevoSenderEmail: process.env.BREVO_SENDER_EMAIL || '',
   emailFromName: process.env.EMAIL_FROM_NAME || 'Veritas Assessment Portal',
 };
